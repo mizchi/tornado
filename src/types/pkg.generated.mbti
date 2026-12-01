@@ -1,6 +1,10 @@
 // Generated using `moon info`, DON'T EDIT IT
 package "mizchi/tornado/types"
 
+import {
+  "moonbitlang/core/debug",
+}
+
 // Values
 
 // Errors
@@ -51,7 +55,7 @@ pub(all) enum AgentRole {
   Verifier
 }
 
-#derive(Eq, Show)
+#derive(Eq, Show, @debug.Debug)
 pub(all) enum AgentStatus {
   Idle
   Running
@@ -68,7 +72,7 @@ pub(all) struct Milestone {
   mut current_wave : Int32
 }
 
-#derive(Eq, Show)
+#derive(Eq, Show, @debug.Debug)
 pub(all) enum MilestoneStatus {
   Pending
   InProgress
@@ -100,7 +104,7 @@ pub(all) enum OrchestratorPhase {
   Finalizing
 }
 
-#derive(Eq, Show)
+#derive(Eq, Show, @debug.Debug)
 pub(all) enum RalphPhase {
   LoadingMilestones
   Planning(String)
@@ -128,7 +132,7 @@ pub(all) struct ReviewResult {
   file_path : String
 }
 
-#derive(Eq, Show)
+#derive(Eq, Show, @debug.Debug)
 pub(all) enum ReviewVerdict {
   Approved
   NeedsChanges(Array[String])
@@ -167,7 +171,7 @@ pub fn Task::is_done(Self) -> Bool
 pub fn Task::is_pending(Self) -> Bool
 pub fn Task::new(String, String, parent_id? : String?) -> Self
 
-#derive(Eq, Show)
+#derive(Eq, Show, @debug.Debug)
 pub(all) enum TaskStatus {
   Pending
   InProgress(String)
@@ -175,7 +179,7 @@ pub(all) enum TaskStatus {
   Failed(String)
 }
 
-#derive(Eq, Show)
+#derive(Eq, Show, @debug.Debug)
 pub(all) enum VerifierVerdict {
   Approved
   NeedsRework(Array[String])
