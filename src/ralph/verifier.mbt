@@ -8,10 +8,10 @@ pub struct VerifierAgent {
 ///|
 /// Create a new verifier agent
 pub fn VerifierAgent::new(
-  agent_id? : String = "verifier",
-  lang? : String = "en",
+  agent_id~ : String = "verifier",
+  lang~ : String = "en",
 ) -> VerifierAgent {
-  { agent_id, lang }
+  { agent_id, lang, }
 }
 
 ///|
@@ -19,7 +19,7 @@ pub fn VerifierAgent::new(
 pub fn VerifierAgent::build_verify_prompt(
   self : VerifierAgent,
   milestone : @types.Milestone,
-  wave : Int,
+  wave : Int32,
   wave_results : Array[(String, String)],
   project_context : String,
 ) -> String {
@@ -40,7 +40,7 @@ pub fn VerifierAgent::build_verify_prompt(
   buf.write_string("\nWave: ")
   buf.write_string(wave.to_string())
   buf.write_string("\n\n")
-  if !(project_context.is_empty()) {
+  if !project_context.is_empty() {
     buf.write_string("## Project Context\n")
     buf.write_string(project_context)
     buf.write_string("\n\n")
@@ -74,12 +74,12 @@ pub fn VerifierAgent::parse_verdict(
 ) -> @types.VerifierVerdict {
   // Check for <milestone_failed>
   let failed_content = extract_tag(output, "milestone_failed")
-  if !(failed_content.is_empty()) {
+  if !failed_content.is_empty() {
     return MilestoneFailed(failed_content)
   }
   // Check for <needs_rework>
   let rework_content = extract_tag(output, "needs_rework")
-  if !(rework_content.is_empty()) {
+  if !rework_content.is_empty() {
     let items = split_rework_items(rework_content)
     return NeedsRework(items)
   }
@@ -96,11 +96,11 @@ pub fn VerifierAgent::parse_verdict(
 pub fn VerifierAgent::verify(
   self : VerifierAgent,
   milestone : @types.Milestone,
-  wave : Int,
+  wave : Int32,
   wave_results : Array[(String, String)],
   backend : @agent.BoxedBackend,
   project_context : String,
-  on_event? : (@types.AgentEvent) -> Unit = fn(_e) {  },
+  on_event~ : (@types.AgentEvent) -> Unit = fn(_e) {  },
 ) -> @types.VerifierVerdict {
   let prompt = self.build_verify_prompt(
     milestone, wave, wave_results, project_context,
@@ -112,8 +112,7 @@ pub fn VerifierAgent::verify(
     Failed(err) =>
       // If verifier backend fails, signal rework rather than silently approving
       NeedsRework(["Verification failed: " + err])
-    _ =>
-      NeedsRework(["Verification backend returned unexpected status"])
+    _ => NeedsRework(["Verification backend returned unexpected status"])
   }
 }
 
@@ -144,7 +143,7 @@ fn split_rework_items(s : String) -> Array[String] {
   let lines = split_lines(s)
   for line in lines {
     let trimmed = trim(line)
-    if !(trimmed.is_empty()) {
+    if !trimmed.is_empty() {
       items.push(trimmed)
     }
   }
@@ -155,7 +154,7 @@ fn split_rework_items(s : String) -> Array[String] {
 }
 
 ///|
-fn find_substring(haystack : String, needle : String) -> Int {
+fn find_substring(haystack : String, needle : String) -> Int32 {
   let h = haystack.to_array()
   let n = needle.to_array()
   if n.length() > h.length() {
@@ -177,7 +176,11 @@ fn find_substring(haystack : String, needle : String) -> Int {
 }
 
 ///|
-fn find_substring_from(haystack : String, needle : String, from : Int) -> Int {
+fn find_substring_from(
+  haystack : String,
+  needle : String,
+  from : Int32,
+) -> Int32 {
   let h = haystack.to_array()
   let n = needle.to_array()
   if from + n.length() > h.length() {
@@ -199,7 +202,7 @@ fn find_substring_from(haystack : String, needle : String, from : Int) -> Int {
 }
 
 ///|
-fn substring(s : String, start : Int, end : Int) -> String {
+fn substring(s : String, start : Int32, end : Int32) -> String {
   let chars = s.to_array()
   let actual_start = if start < 0 { 0 } else { start }
   let actual_end = if end > chars.length() { chars.length() } else { end }

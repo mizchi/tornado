@@ -4,7 +4,10 @@ fn make_callbacks_with_phases(
   phases : Array[String],
 ) -> @types.OrchestratorCallbacks {
   let cb = @types.OrchestratorCallbacks::noop()
-  { ..cb, on_phase_change: fn(_id, phase) { phases.push(phase.to_string()) } }
+  {
+    ..cb,
+    on_phase_change: fn(_id, phase) { phases.push(Show::to_string(phase)) },
+  }
 }
 
 ///|
@@ -107,7 +110,7 @@ test "Orchestrator without review agent" {
   let session = @types.Session::new("s1", "Do something", config.agents)
   orch.run(session)
   inspect(session.status, content="Completed")
-  assert_true(!(phases.iter().any(fn(p) { p == "Reviewing" })))
+  assert_true(!phases.iter().any(fn(p) { p == "Reviewing" }))
 }
 
 ///|
@@ -132,7 +135,7 @@ test "Orchestrator calls on_session_complete" {
   let backends = make_backends("done", "<approved>")
   let completed : Array[String] = []
   let cb = @types.OrchestratorCallbacks::noop()
-  let callbacks = { ..cb, on_session_complete: fn(id) { completed.push(id) } }
+  let callbacks = { ..cb, on_session_complete: fn(id) { completed.push(id) }, }
   let orch = @orchestrator.Orchestrator::new(config, backends, callbacks)
   let session = @types.Session::new("s1", "Build API", config.agents)
   orch.run(session)
@@ -179,7 +182,7 @@ test "Orchestrator decompose failure falls back to original task" {
   backends["review-1"] = review_mock.boxed()
   let infos : Array[String] = []
   let cb = @types.OrchestratorCallbacks::noop()
-  let callbacks = { ..cb, on_info: fn(msg) { infos.push(msg) } }
+  let callbacks = { ..cb, on_info: fn(msg) { infos.push(msg) }, }
   let orch = @orchestrator.Orchestrator::new(config, backends, callbacks)
   let session = @types.Session::new("s1", "Build API", config.agents)
   orch.run(session)
@@ -321,7 +324,7 @@ test "Orchestrator rework preserves review data across cycles" {
   backends["review-1"] = review_mock.boxed()
   let info_msgs : Array[String] = []
   let cb = @types.OrchestratorCallbacks::noop()
-  let callbacks = { ..cb, on_info: fn(msg) { info_msgs.push(msg) } }
+  let callbacks = { ..cb, on_info: fn(msg) { info_msgs.push(msg) }, }
   let orch = @orchestrator.Orchestrator::new(config, backends, callbacks)
   let session = @types.Session::new("s1", "Build feature", config.agents)
   dev_mock.add_response("Break down", "1. Build the feature")
@@ -363,7 +366,9 @@ test "Orchestrator run_task treats non-terminal agent status as failure" {
   // Decomposition should have fallen back to single task (aborted backend returns non-empty "aborted")
   // The task execution should have failed with "Unexpected agent status" message
   assert_true(
-    task_statuses.iter().any(fn(s) { s.contains("failed: Unexpected agent status") }),
+    task_statuses
+    .iter()
+    .any(fn(s) { s.contains("failed: Unexpected agent status") }),
   )
 }
 

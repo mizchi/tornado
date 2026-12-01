@@ -21,7 +21,10 @@ test "ProjectConfig::from_json_string parses basic config" {
   inspect(config.agents[1].id, content="review-1")
   inspect(config.agents[1].kind, content="Api")
   inspect(config.agents[1].role, content="Review")
-  inspect(config.agents[1].model, content="Some(\"claude-sonnet\")")
+  @debug.debug_inspect(
+    config.agents[1].model,
+    content="Some(\"claude-sonnet\")",
+  )
 }
 
 ///|
@@ -236,7 +239,10 @@ test "parse ralph_enabled and milestones_path" {
     #|}
   let config = @config.ProjectConfig::from_json_string(json)
   assert_true(config.ralph_enabled)
-  inspect(config.milestones_path, content="Some(\".tornado/milestones.json\")")
+  @debug.debug_inspect(
+    config.milestones_path,
+    content="Some(\".tornado/milestones.json\")",
+  )
   inspect(config.max_rework_attempts, content="5")
 }
 
@@ -249,7 +255,7 @@ test "ralph_enabled defaults to false" {
     #|  ]
     #|}
   let config = @config.ProjectConfig::from_json_string(json)
-  assert_true(!(config.ralph_enabled))
+  assert_true(!config.ralph_enabled)
   inspect(config.milestones_path, content="None")
   inspect(config.max_rework_attempts, content="3")
 }

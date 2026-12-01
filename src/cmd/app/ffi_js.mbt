@@ -113,12 +113,12 @@ extern "js" fn js_check_interrupt() -> String =
 
 ///|
 /// Sleep for given milliseconds (blocking)
-pub fn sleep_ms(ms : Int) -> Unit {
+pub fn sleep_ms(ms : Int32) -> Unit {
   js_sleep_ms(ms)
 }
 
 ///|
-extern "js" fn js_sleep_ms(ms : Int) -> Unit =
+extern "js" fn js_sleep_ms(ms : Int32) -> Unit =
   #|(ms) => {
   #|  const sab = new SharedArrayBuffer(4);
   #|  Atomics.wait(new Int32Array(sab), 0, 0, ms);

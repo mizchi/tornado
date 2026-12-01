@@ -60,7 +60,7 @@ test "MockBackend emits status events" {
   ignore(
     backend.run("task", "", fn(event) {
       match event {
-        @types.AgentEvent::StatusChange(s) => statuses.push(s.to_string())
+        @types.AgentEvent::StatusChange(s) => statuses.push(@debug.to_string(s))
         _ => ()
       }
     }),
@@ -76,8 +76,8 @@ test "FailingMockBackend returns failure" {
   let backend = mock.boxed()
   let result = backend.run("task", "", fn(_) {  })
   inspect(result.content, content="")
-  inspect(result.status, content="Failed(\"oops\")")
-  inspect(result.error, content="Some(\"oops\")")
+  @debug.debug_inspect(result.status, content="Failed(\"oops\")")
+  @debug.debug_inspect(result.error, content="Some(\"oops\")")
 }
 
 ///|
@@ -88,7 +88,7 @@ test "FailingMockBackend emits failure events" {
   ignore(
     backend.run("task", "", fn(event) {
       match event {
-        @types.AgentEvent::StatusChange(s) => statuses.push(s.to_string())
+        @types.AgentEvent::StatusChange(s) => statuses.push(@debug.to_string(s))
         _ => ()
       }
     }),
@@ -113,7 +113,7 @@ test "BoxedBackend wraps FailingMockBackend" {
   let boxed = mock.boxed()
   inspect(boxed.name(), content="failing-mock")
   let result = boxed.run("task", "", fn(_) {  })
-  inspect(result.status, content="Failed(\"boxed error\")")
+  @debug.debug_inspect(result.status, content="Failed(\"boxed error\")")
 }
 
 ///|
@@ -147,7 +147,7 @@ struct EventCollector {
 
 ///|
 fn EventCollector::new() -> EventCollector {
-  { infos: [], tool_calls: [], tool_results: [], sub_starts: [], sub_ends: [] }
+  { infos: [], tool_calls: [], tool_results: [], sub_starts: [], sub_ends: [], }
 }
 
 ///|
@@ -551,5 +551,5 @@ test "parse_sdk_result_event omits zero tokens" {
     #|{"type": "result", "usage": {"input_tokens": 0, "output_tokens": 0}}
   let map = json_map(s)
   @agent.parse_sdk_result_event(map, ec.handler())
-  assert_true(!(ec.infos[0].contains("tokens=")))
+  assert_true(!ec.infos[0].contains("tokens="))
 }

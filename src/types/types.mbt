@@ -1,31 +1,34 @@
 ///|
 /// Agent kind - which provider/tool to use
+#derive(Eq, Show)
 pub(all) enum AgentKind {
   ClaudeCode
   Codex
   Api
   Mock
-} derive(Eq, Show)
+}
 
 ///|
 /// Agent role in the orchestration
+#derive(Eq, Show)
 pub(all) enum AgentRole {
   Dev
   Review
   Orchestrator
   Planner
   Verifier
-} derive(Eq, Show)
+}
 
 ///|
 /// Runtime status of an agent
+#derive(Eq, Show, @debug.Debug)
 pub(all) enum AgentStatus {
   Idle
   Running
   Completed
   Failed(String)
   Aborted
-} derive(Eq, Show)
+}
 
 ///|
 /// Configuration for a single agent
@@ -36,17 +39,18 @@ pub(all) struct AgentConfig {
   model : String?
   system_prompt : String?
   working_dir : String
-  max_iterations : Int
+  max_iterations : Int32
 }
 
 ///|
 /// Status of a task in the pipeline
+#derive(Eq, Show, @debug.Debug)
 pub(all) enum TaskStatus {
   Pending
   InProgress(String) // agent_id
   Done
   Failed(String)
-} derive(Eq, Show)
+}
 
 ///|
 /// A unit of work assigned to an agent
@@ -61,31 +65,35 @@ pub(all) struct Task {
 
 ///|
 /// Review verdict from the review agent
+#derive(Eq, Show, @debug.Debug)
 pub(all) enum ReviewVerdict {
   Approved
   NeedsChanges(Array[String])
   Rejected(String)
-} derive(Eq, Show)
+}
 
 ///|
 /// Result of a code review
+#derive(Show)
 pub(all) struct ReviewResult {
   reviewer_id : String
   verdict : ReviewVerdict
   summary : String
   file_path : String
-} derive(Show)
+}
 
 ///|
 /// Status of the overall session
+#derive(Eq, Show)
 pub(all) enum SessionStatus {
   Active
   Completed
   Failed(String)
-} derive(Eq, Show)
+}
 
 ///|
 /// Phase of the orchestrator
+#derive(Eq, Show)
 pub(all) enum OrchestratorPhase {
   Decomposing
   Assigning
@@ -93,7 +101,7 @@ pub(all) enum OrchestratorPhase {
   Reviewing
   Iterating
   Finalizing
-} derive(Eq, Show)
+}
 
 ///|
 /// A session represents a single orchestration run
@@ -150,11 +158,11 @@ pub(all) enum AgentEvent {
   StatusChange(AgentStatus)
   SessionId(String)
   Usage(
-    input_tokens~ : Int,
-    output_tokens~ : Int,
-    cache_read~ : Int,
-    cache_write~ : Int,
-    cost_usd~ : Double
+    input_tokens~ : Int32,
+    output_tokens~ : Int32,
+    cache_read~ : Int32,
+    cache_write~ : Int32,
+    cost_usd~ : Double,
   )
 }
 
@@ -188,9 +196,9 @@ pub fn Session::new(
 pub fn Task::new(
   id : String,
   description : String,
-  parent_id? : String? = None,
+  parent_id~ : String? = None,
 ) -> Task {
-  { id, description, parent_id, status: Pending, result: None, review: None }
+  { id, description, parent_id, status: Pending, result: None, review: None, }
 }
 
 ///|
@@ -228,12 +236,13 @@ pub fn Task::is_done(self : Task) -> Bool {
 
 ///|
 /// Status of a milestone in the ralph loop
+#derive(Eq, Show, @debug.Debug)
 pub(all) enum MilestoneStatus {
   Pending
   InProgress
   Done
   Failed(String)
-} derive(Eq, Show)
+}
 
 ///|
 /// A milestone containing grouped tasks
@@ -242,7 +251,7 @@ pub(all) struct Milestone {
   goal : String
   mut status : MilestoneStatus
   mut tasks : Array[RalphTask]
-  mut current_wave : Int
+  mut current_wave : Int32
 }
 
 ///|
@@ -250,7 +259,7 @@ pub(all) struct Milestone {
 pub(all) struct RalphTask {
   id : String
   description : String
-  wave : Int
+  wave : Int32
   mut status : TaskStatus
   mut result : String?
   mut plan_doc : String?
@@ -258,20 +267,22 @@ pub(all) struct RalphTask {
 
 ///|
 /// Phase of the ralph loop state machine
+#derive(Eq, Show, @debug.Debug)
 pub(all) enum RalphPhase {
   LoadingMilestones
   Planning(String)
-  ExecutingWave(String, Int)
-  Verifying(String, Int)
-  Reworking(String, Int)
+  ExecutingWave(String, Int32)
+  Verifying(String, Int32)
+  Reworking(String, Int32)
   MilestoneComplete(String)
   AllComplete
-} derive(Eq, Show)
+}
 
 ///|
 /// Verdict from the verifier agent
+#derive(Eq, Show, @debug.Debug)
 pub(all) enum VerifierVerdict {
   Approved
   NeedsRework(Array[String])
   MilestoneFailed(String)
-} derive(Eq, Show)
+}

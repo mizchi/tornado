@@ -3,13 +3,13 @@
 pub(all) struct ProjectConfig {
   project_dir : String
   review_dir : String
-  max_review_cycles : Int
-  review_interval : Int
+  max_review_cycles : Int32
+  review_interval : Int32
   agents : Array[@types.AgentConfig]
   parse_warnings : Array[String]
   ralph_enabled : Bool
   milestones_path : String?
-  max_rework_attempts : Int
+  max_rework_attempts : Int32
 }
 
 ///|
@@ -61,7 +61,7 @@ fn get_string(json : Json, key : String, default : String) -> String {
 
 ///|
 /// Get an int from a JSON object
-fn get_int(json : Json, key : String, default : Int) -> Int {
+fn get_int(json : Json, key : String, default : Int32) -> Int32 {
   match json {
     Object(map) =>
       match map.get(key) {
@@ -107,14 +107,14 @@ fn parse_agent_config(
 ) -> @types.AgentConfig {
   let id = get_string(json, "id", "")
   let kind_str = get_string(json, "kind", "mock")
-  if !(valid_agent_kinds.contains(kind_str)) {
+  if !valid_agent_kinds.contains(kind_str) {
     warnings.push(
       "Agent '\{id}': unknown kind '\{kind_str}', defaulting to Mock",
     )
   }
   let kind = parse_agent_kind(kind_str)
   let role_str = get_string(json, "role", "dev")
-  if !(valid_agent_roles.contains(role_str)) {
+  if !valid_agent_roles.contains(role_str) {
     warnings.push(
       "Agent '\{id}': unknown role '\{role_str}', defaulting to Dev",
     )
@@ -124,7 +124,7 @@ fn parse_agent_config(
   let system_prompt = get_string_opt(json, "system_prompt")
   let working_dir = get_string(json, "working_dir", ".")
   let max_iterations = get_int(json, "max_iterations", 10)
-  { id, kind, role, model, system_prompt, working_dir, max_iterations }
+  { id, kind, role, model, system_prompt, working_dir, max_iterations, }
 }
 
 ///|
@@ -294,13 +294,13 @@ pub fn ProjectConfig::validate(self : ProjectConfig) -> Array[String] {
   }
   // Check for at least one dev agent
   let has_dev = self.agents.iter().any(fn(a) { a.role == Dev })
-  if !(has_dev) && !(self.agents.is_empty()) {
+  if !has_dev && !self.agents.is_empty() {
     errors.push("No dev agent configured")
   }
   // Ralph-specific validation
   if self.ralph_enabled {
     let has_planner = self.agents.iter().any(fn(a) { a.role == Planner })
-    if !(has_planner) {
+    if !has_planner {
       errors.push("Ralph mode requires a planner agent")
     }
   }

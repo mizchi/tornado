@@ -2,11 +2,11 @@
 package "mizchi/tornado/spawn"
 
 // Values
-pub fn spawn_lines(String, Array[String], (String) -> Unit, (String) -> Unit, (Int) -> Unit) -> Unit
+pub fn spawn_lines(String, Array[String], (String) -> Unit, (String) -> Unit, (Int32) -> Unit) -> Unit
 
-pub fn spawn_lines_raw(String, String, (String) -> Unit, (String) -> Unit, (Int) -> Unit) -> Unit
+pub fn spawn_lines_raw(String, String, (String) -> Unit, (String) -> Unit, (Int32) -> Unit) -> Unit
 
-pub fn spawn_streaming(String, String, (String) -> Unit, (String) -> Unit, (Int) -> Unit) -> Unit
+pub fn spawn_streaming(String, String, (String) -> Unit, (String) -> Unit, (Int32) -> Unit) -> Unit
 
 // Errors
 
@@ -21,4 +21,3 @@ pub fn LineBuffer::push(Self, String, (String) -> Unit) -> Unit
 // Type aliases
 
 // Traits
-

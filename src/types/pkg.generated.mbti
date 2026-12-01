@@ -13,7 +13,7 @@ pub(all) struct AgentConfig {
   model : String?
   system_prompt : String?
   working_dir : String
-  max_iterations : Int
+  max_iterations : Int32
 }
 
 pub(all) enum AgentEvent {
@@ -25,17 +25,16 @@ pub(all) enum AgentEvent {
   SubAgentEnd(agent_type~ : String)
   StatusChange(AgentStatus)
   SessionId(String)
-  Usage(input_tokens~ : Int, output_tokens~ : Int, cache_read~ : Int, cache_write~ : Int, cost_usd~ : Double)
+  Usage(input_tokens~ : Int32, output_tokens~ : Int32, cache_read~ : Int32, cache_write~ : Int32, cost_usd~ : Double)
 }
 
+#derive(Eq, Show)
 pub(all) enum AgentKind {
   ClaudeCode
   Codex
   Api
   Mock
 }
-pub impl Eq for AgentKind
-pub impl Show for AgentKind
 
 pub(all) struct AgentResult {
   content : String
@@ -43,6 +42,7 @@ pub(all) struct AgentResult {
   error : String?
 }
 
+#derive(Eq, Show)
 pub(all) enum AgentRole {
   Dev
   Review
@@ -50,9 +50,8 @@ pub(all) enum AgentRole {
   Planner
   Verifier
 }
-pub impl Eq for AgentRole
-pub impl Show for AgentRole
 
+#derive(Eq, Show)
 pub(all) enum AgentStatus {
   Idle
   Running
@@ -60,25 +59,22 @@ pub(all) enum AgentStatus {
   Failed(String)
   Aborted
 }
-pub impl Eq for AgentStatus
-pub impl Show for AgentStatus
 
 pub(all) struct Milestone {
   id : String
   goal : String
   mut status : MilestoneStatus
   mut tasks : Array[RalphTask]
-  mut current_wave : Int
+  mut current_wave : Int32
 }
 
+#derive(Eq, Show)
 pub(all) enum MilestoneStatus {
   Pending
   InProgress
   Done
   Failed(String)
 }
-pub impl Eq for MilestoneStatus
-pub impl Show for MilestoneStatus
 
 pub(all) struct OrchestratorCallbacks {
   on_agent_output : (String, String) -> Unit
@@ -94,6 +90,7 @@ pub(all) struct OrchestratorCallbacks {
 }
 pub fn OrchestratorCallbacks::noop() -> Self
 
+#derive(Eq, Show)
 pub(all) enum OrchestratorPhase {
   Decomposing
   Assigning
@@ -102,45 +99,41 @@ pub(all) enum OrchestratorPhase {
   Iterating
   Finalizing
 }
-pub impl Eq for OrchestratorPhase
-pub impl Show for OrchestratorPhase
 
+#derive(Eq, Show)
 pub(all) enum RalphPhase {
   LoadingMilestones
   Planning(String)
-  ExecutingWave(String, Int)
-  Verifying(String, Int)
-  Reworking(String, Int)
+  ExecutingWave(String, Int32)
+  Verifying(String, Int32)
+  Reworking(String, Int32)
   MilestoneComplete(String)
   AllComplete
 }
-pub impl Eq for RalphPhase
-pub impl Show for RalphPhase
 
 pub(all) struct RalphTask {
   id : String
   description : String
-  wave : Int
+  wave : Int32
   mut status : TaskStatus
   mut result : String?
   mut plan_doc : String?
 }
 
+#derive(Show)
 pub(all) struct ReviewResult {
   reviewer_id : String
   verdict : ReviewVerdict
   summary : String
   file_path : String
 }
-pub impl Show for ReviewResult
 
+#derive(Eq, Show)
 pub(all) enum ReviewVerdict {
   Approved
   NeedsChanges(Array[String])
   Rejected(String)
 }
-pub impl Eq for ReviewVerdict
-pub impl Show for ReviewVerdict
 
 pub(all) struct Session {
   id : String
@@ -152,13 +145,12 @@ pub(all) struct Session {
 }
 pub fn Session::new(String, String, Array[AgentConfig]) -> Self
 
+#derive(Eq, Show)
 pub(all) enum SessionStatus {
   Active
   Completed
   Failed(String)
 }
-pub impl Eq for SessionStatus
-pub impl Show for SessionStatus
 
 pub(all) struct Task {
   id : String
@@ -175,24 +167,21 @@ pub fn Task::is_done(Self) -> Bool
 pub fn Task::is_pending(Self) -> Bool
 pub fn Task::new(String, String, parent_id? : String?) -> Self
 
+#derive(Eq, Show)
 pub(all) enum TaskStatus {
   Pending
   InProgress(String)
   Done
   Failed(String)
 }
-pub impl Eq for TaskStatus
-pub impl Show for TaskStatus
 
+#derive(Eq, Show)
 pub(all) enum VerifierVerdict {
   Approved
   NeedsRework(Array[String])
   MilestoneFailed(String)
 }
-pub impl Eq for VerifierVerdict
-pub impl Show for VerifierVerdict
 
 // Type aliases
 
 // Traits
-

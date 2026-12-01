@@ -2,13 +2,13 @@
 /// Manages milestones and their tasks for the ralph loop
 pub struct MilestoneManager {
   milestones : Array[@types.Milestone]
-  mut next_task_id : Int
+  mut next_task_id : Int32
 }
 
 ///|
 /// Create an empty milestone manager
 pub fn MilestoneManager::new() -> MilestoneManager {
-  { milestones: [], next_task_id: 1 }
+  { milestones: [], next_task_id: 1, }
 }
 
 ///|
@@ -39,7 +39,7 @@ pub fn MilestoneManager::load_from_json(
       }
     _ => raise Failure::Failure("Milestones must be a JSON object")
   }
-  { milestones, next_task_id: max_id + 1 }
+  { milestones, next_task_id: max_id + 1, }
 }
 
 ///|
@@ -71,7 +71,7 @@ pub fn MilestoneManager::next_pending_milestone(
 pub fn MilestoneManager::get_wave_tasks(
   _self : MilestoneManager,
   milestone : @types.Milestone,
-  wave : Int,
+  wave : Int32,
 ) -> Array[@types.RalphTask] {
   let result : Array[@types.RalphTask] = []
   for t in milestone.tasks {
@@ -103,8 +103,8 @@ pub fn MilestoneManager::has_undone_tasks(
 pub fn MilestoneManager::next_wave_number(
   _self : MilestoneManager,
   milestone : @types.Milestone,
-) -> Int? {
-  let mut min_wave : Int? = None
+) -> Int32? {
+  let mut min_wave : Int32? = None
   for t in milestone.tasks {
     match t.status {
       Pending | InProgress(_) | Failed(_) =>
@@ -162,7 +162,7 @@ pub fn MilestoneManager::parse_milestone_design(
         let rest_chars = rest.to_array()
         let id = trim(String::from_array(rest_chars[:colon_idx]))
         let goal = trim(String::from_array(rest_chars[colon_idx + 1:]))
-        if !(id.is_empty()) && !(goal.is_empty()) {
+        if !id.is_empty() && !goal.is_empty() {
           milestones.push({
             id,
             goal,
@@ -225,7 +225,7 @@ fn parse_milestone(json : Json) -> @types.Milestone {
       }
     _ => ()
   }
-  { id, goal, status, tasks, current_wave }
+  { id, goal, status, tasks, current_wave, }
 }
 
 ///|
@@ -257,7 +257,7 @@ fn parse_ralph_task(json : Json) -> @types.RalphTask {
       }
     _ => None
   }
-  { id, description, wave, status, result, plan_doc }
+  { id, description, wave, status, result, plan_doc, }
 }
 
 ///|
@@ -383,7 +383,7 @@ fn get_str(json : Json, key : String, default : String) -> String {
 }
 
 ///|
-fn get_num(json : Json, key : String, default : Int) -> Int {
+fn get_num(json : Json, key : String, default : Int32) -> Int32 {
   match json {
     Object(map) =>
       match map.get(key) {
@@ -395,7 +395,7 @@ fn get_num(json : Json, key : String, default : Int) -> Int {
 }
 
 ///|
-fn find_char(s : String, ch : Char) -> Int {
+fn find_char(s : String, ch : Char) -> Int32 {
   let chars = s.to_array()
   for i = 0; i < chars.length(); i = i + 1 {
     if chars[i] == ch {
@@ -406,7 +406,7 @@ fn find_char(s : String, ch : Char) -> Int {
 }
 
 ///|
-fn extract_task_num(id : String) -> Int {
+fn extract_task_num(id : String) -> Int32 {
   // Extract number after last 't' in id like "m1-t3"
   let chars = id.to_array()
   let mut last_t = -1
@@ -485,7 +485,7 @@ fn split_lines(s : String) -> Array[String] {
     }
   }
   let remaining = buf.to_string()
-  if !(remaining.is_empty()) {
+  if !remaining.is_empty() {
     lines.push(remaining)
   }
   lines
@@ -515,7 +515,7 @@ fn has_wave_prefix(s : String) -> Bool {
 }
 
 ///|
-fn parse_wave_number(s : String) -> Int {
+fn parse_wave_number(s : String) -> Int32 {
   // Extract number after "WAVE "
   let chars = s.to_array()
   let mut i = 5 // after "WAVE "

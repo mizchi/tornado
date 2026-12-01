@@ -10,9 +10,9 @@ pub struct SubprocessBackend {
 /// Create a new SubprocessBackend
 pub fn SubprocessBackend::new(
   kind : @types.AgentKind,
-  model? : String = "",
+  model~ : String = "",
 ) -> SubprocessBackend {
-  { kind, model, session_id: "" }
+  { kind, model, session_id: "", }
 }
 
 ///|
@@ -32,7 +32,7 @@ pub fn SubprocessBackend::set_session_id(
 
 ///|
 /// AgentBackend implementation for SubprocessBackend
-impl AgentBackend for SubprocessBackend with run(
+impl AgentBackend for SubprocessBackend with fn run(
   self,
   task,
   system_prompt,
@@ -56,21 +56,21 @@ fn SubprocessBackend::run_claude_code(
 ) -> @types.AgentResult {
   // Build SDK options as JSON
   let opts : Map[String, Json] = {}
-  opts["prompt"] = task.to_json()
-  if !(system_prompt.is_empty()) {
-    opts["systemPrompt"] = system_prompt.to_json()
+  opts["prompt"] = Json::string(task)
+  if !system_prompt.is_empty() {
+    opts["systemPrompt"] = Json::string(system_prompt)
   }
-  if !(self.model.is_empty()) {
-    opts["model"] = self.model.to_json()
+  if !self.model.is_empty() {
+    opts["model"] = Json::string(self.model)
   }
-  if !(self.session_id.is_empty()) {
-    opts["sessionId"] = self.session_id.to_json()
+  if !self.session_id.is_empty() {
+    opts["sessionId"] = Json::string(self.session_id)
   }
   let opts_json = Json::object(opts).stringify()
   on_output(
     @types.AgentEvent::Info(
       "Launching: Claude" +
-      (if !(self.session_id.is_empty()) {
+      (if !self.session_id.is_empty() {
         " (resume: \{self.session_id})"
       } else {
         " (new session)"
@@ -108,10 +108,10 @@ fn SubprocessBackend::run_claude_code(
   if has_error {
     let err = error_buf.to_string()
     on_output(@types.AgentEvent::StatusChange(@types.AgentStatus::Failed(err)))
-    { content, status: @types.AgentStatus::Failed(err), error: Some(err) }
+    { content, status: @types.AgentStatus::Failed(err), error: Some(err), }
   } else {
     on_output(@types.AgentEvent::StatusChange(@types.AgentStatus::Completed))
-    { content, status: Completed, error: None }
+    { content, status: Completed, error: None, }
   }
 }
 
@@ -133,7 +133,7 @@ fn SubprocessBackend::parse_sdk_event(
       // Extract session_id from any message
       match map.get("session_id") {
         Some(String(sid)) =>
-          if !(sid.is_empty()) && self.session_id != sid {
+          if !sid.is_empty() && self.session_id != sid {
             self.session_id = sid
             on_output(@types.AgentEvent::SessionId(sid))
           }
@@ -320,18 +320,18 @@ fn SubprocessBackend::run_codex(
   on_output : (@types.AgentEvent) -> Unit,
 ) -> @types.AgentResult {
   let opts : Map[String, Json] = {}
-  opts["prompt"] = task.to_json()
-  if !(self.model.is_empty()) {
-    opts["model"] = self.model.to_json()
+  opts["prompt"] = Json::string(task)
+  if !self.model.is_empty() {
+    opts["model"] = Json::string(self.model)
   }
-  if !(self.session_id.is_empty()) {
-    opts["threadId"] = self.session_id.to_json()
+  if !self.session_id.is_empty() {
+    opts["threadId"] = Json::string(self.session_id)
   }
   let opts_json = Json::object(opts).stringify()
   on_output(
     @types.AgentEvent::Info(
       "Launching: Codex" +
-      (if !(self.session_id.is_empty()) {
+      (if !self.session_id.is_empty() {
         " (resume: \{self.session_id})"
       } else {
         " (new session)"
@@ -368,16 +368,16 @@ fn SubprocessBackend::run_codex(
   if has_error {
     let err = error_buf.to_string()
     on_output(@types.AgentEvent::StatusChange(@types.AgentStatus::Failed(err)))
-    { content, status: @types.AgentStatus::Failed(err), error: Some(err) }
+    { content, status: @types.AgentStatus::Failed(err), error: Some(err), }
   } else {
     on_output(@types.AgentEvent::StatusChange(@types.AgentStatus::Completed))
-    { content, status: Completed, error: None }
+    { content, status: Completed, error: None, }
   }
 }
 
 ///|
 /// AgentBackend implementation for SubprocessBackend
-impl AgentBackend for SubprocessBackend with name(self) {
+impl AgentBackend for SubprocessBackend with fn name(self) {
   match self.kind {
     ClaudeCode => "claude-code"
     Codex => "codex"
@@ -386,12 +386,12 @@ impl AgentBackend for SubprocessBackend with name(self) {
 }
 
 ///|
-impl AgentBackend for SubprocessBackend with set_session_id(self, sid) {
+impl AgentBackend for SubprocessBackend with fn set_session_id(self, sid) {
   self.session_id = sid
 }
 
 ///|
-impl AgentBackend for SubprocessBackend with get_session_id(self) {
+impl AgentBackend for SubprocessBackend with fn get_session_id(self) {
   self.session_id
 }
 

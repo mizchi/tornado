@@ -3,6 +3,7 @@ package "mizchi/tornado/config"
 
 import {
   "mizchi/tornado/types",
+  "moonbitlang/core/json",
 }
 
 // Values
@@ -13,16 +14,16 @@ import {
 pub(all) struct ProjectConfig {
   project_dir : String
   review_dir : String
-  max_review_cycles : Int
-  review_interval : Int
+  max_review_cycles : Int32
+  review_interval : Int32
   agents : Array[@types.AgentConfig]
   parse_warnings : Array[String]
   ralph_enabled : Bool
   milestones_path : String?
-  max_rework_attempts : Int
+  max_rework_attempts : Int32
 }
 pub fn ProjectConfig::default() -> Self
-pub fn ProjectConfig::from_json(Json) -> Self raise Failure
+pub fn ProjectConfig::from_json(@json.Json) -> Self raise Failure
 pub fn ProjectConfig::from_json_string(String) -> Self raise Failure
 pub fn ProjectConfig::preset_default() -> Self
 pub fn ProjectConfig::preset_ralph() -> Self
@@ -31,4 +32,3 @@ pub fn ProjectConfig::validate(Self) -> Array[String]
 // Type aliases
 
 // Traits
-

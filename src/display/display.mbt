@@ -1,6 +1,6 @@
 ///|
 /// Truncate long text for display, adding "..." if truncated
-pub fn truncate(s : String, max : Int) -> String {
+pub fn truncate(s : String, max : Int32) -> String {
   if s.length() <= max {
     s
   } else {
@@ -131,7 +131,7 @@ fn is_separator_line(line : String) -> Bool {
 
 ///|
 /// Count lines in a string. An empty string has 0 lines.
-pub fn count_lines(s : String) -> Int {
+pub fn count_lines(s : String) -> Int32 {
   if s.is_empty() {
     return 0
   }

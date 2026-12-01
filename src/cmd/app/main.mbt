@@ -26,7 +26,9 @@ fn resolve_lang(cli_lang : String?) -> String {
 
 ///|
 fn main {
+  // Node includes its executable before the script name.
   let args = @sys.get_cli_args()
+  let args = if args.is_empty() { args } else { args[1:].to_array() }
   let command = @cli.parse_cli_args(args, is_existing_file)
   match command {
     @cli.CliCommand::Run(
@@ -38,7 +40,7 @@ fn main {
       rlm~,
       ralph~,
       lang=cli_lang,
-      warnings~
+      warnings~,
     ) => {
       for w in warnings {
         log("WARN", w)
@@ -141,7 +143,7 @@ fn run_ralph(
       try {
         let parsed = @config.ProjectConfig::from_json_string(content)
         // Apply ralph_enabled override
-        { ..parsed, ralph_enabled: true }
+        { ..parsed, ralph_enabled: true, }
       } catch {
         err => {
           log("ERROR", "Failed to parse config: \{err}")
@@ -154,10 +156,10 @@ fn run_ralph(
   // Apply kind overrides
   let config = @cli.apply_overrides(config, dev_kind~, review_kind~)
   // Ensure ralph_enabled is preserved after overrides
-  let config : @config.ProjectConfig = { ..config, ralph_enabled: true }
+  let config : @config.ProjectConfig = { ..config, ralph_enabled: true, }
   // Validate config
   let errors = config.validate()
-  if !(errors.is_empty()) {
+  if !errors.is_empty() {
     for e in errors {
       log("ERROR", e)
     }
@@ -285,7 +287,7 @@ fn run_ralph(
 ///|
 fn is_existing_file(path : String) -> Bool {
   let content = read_file_sync(path)
-  !(content.has_prefix("ERROR:"))
+  !content.has_prefix("ERROR:")
 }
 
 ///|
@@ -350,7 +352,7 @@ fn log(level : String, msg : String) -> Unit {
 
 ///|
 /// Delegate to @display module
-fn truncate(s : String, max : Int) -> String {
+fn truncate(s : String, max : Int32) -> String {
   @display.truncate(s, max)
 }
 
@@ -412,13 +414,13 @@ fn run_validate(config_path : String) -> Unit {
 ///|
 /// Persisted session state
 struct SessionState {
-  iteration : Int
+  iteration : Int32
   phase : String // "dev" | "review" | "idle"
   task : String
   dev_output : String
   review_summary : String
   agent_sessions : Map[String, String]
-  dev_since_review : Int
+  dev_since_review : Int32
   accumulated_dev_outputs : Array[String]
 }
 
@@ -427,17 +429,19 @@ struct SessionState {
 fn save_session(state : SessionState) -> Unit {
   let sessions_map : Map[String, Json] = {}
   for entry in state.agent_sessions {
-    sessions_map[entry.0] = entry.1.to_json()
+    sessions_map[entry.0] = Json::string(entry.1)
   }
   let obj : Map[String, Json] = {}
-  obj["iteration"] = state.iteration.to_json()
-  obj["phase"] = state.phase.to_json()
-  obj["task"] = state.task.to_json()
-  obj["dev_output"] = state.dev_output.to_json()
-  obj["review_summary"] = state.review_summary.to_json()
+  obj["iteration"] = ToJson::to_json(state.iteration)
+  obj["phase"] = Json::string(state.phase)
+  obj["task"] = Json::string(state.task)
+  obj["dev_output"] = Json::string(state.dev_output)
+  obj["review_summary"] = Json::string(state.review_summary)
   obj["agent_sessions"] = Json::object(sessions_map)
-  obj["dev_since_review"] = state.dev_since_review.to_json()
-  obj["accumulated_dev_outputs"] = state.accumulated_dev_outputs.to_json()
+  obj["dev_since_review"] = ToJson::to_json(state.dev_since_review)
+  obj["accumulated_dev_outputs"] = Json::array(
+    state.accumulated_dev_outputs.map(Json::string),
+  )
   let json = Json::object(obj)
   ignore(exec_sync("mkdir -p .tornado"))
   write_file_sync(session_file, json.stringify())
@@ -538,20 +542,20 @@ fn build_initial_task_from_todos() -> String {
   let mut found = false
   for file in todo_files {
     let content = read_file_sync(file)
-    if !(content.has_prefix("ERROR:")) && !(content.is_empty()) {
+    if !content.has_prefix("ERROR:") && !content.is_empty() {
       found = true
       buf.write_string("## \{file}\n```\n")
       buf.write_string(truncate(content, 3000))
       buf.write_string("\n```\n\n")
     }
   }
-  if !(found) {
+  if !found {
     buf.write_string(
       "(No TODO files found. Look at the project structure, README, and recent git history instead.)\n\n",
     )
   }
   let context = gather_review_context()
-  if !(context.is_empty()) {
+  if !context.is_empty() {
     buf.write_string("## Current Project State\n")
     buf.write_string(context)
   }
@@ -609,12 +613,12 @@ fn build_plan_file_task(plan_path : String, review_summary : String) -> String {
   buf.write_string(
     "4. If the file has many completed items (10+), archive them to `\{archive_path}`\n\n",
   )
-  if !(review_summary.is_empty()) {
+  if !review_summary.is_empty() {
     buf.write_string("## Review Feedback\n")
     buf.write_string(truncate(review_summary, 2000))
     buf.write_string("\n\n")
   }
-  if !(context.is_empty()) {
+  if !context.is_empty() {
     buf.write_string("## Current Project State\n")
     buf.write_string(context)
   }
@@ -643,9 +647,9 @@ fn join_dev_outputs(outputs : Array[String]) -> String {
 /// Build improvement loop prompt for --rlm mode
 fn build_improvement_task(
   prev_output : String,
-  current_step : Int,
-  total_steps : Int,
-  cycle_summary? : String = "",
+  current_step : Int32,
+  total_steps : Int32,
+  cycle_summary~ : String = "",
 ) -> String {
   let context = gather_review_context()
   let buf = StringBuilder::new()
@@ -653,17 +657,17 @@ fn build_improvement_task(
   buf.write_string(
     "Budget: iteration \{current_step}/\{total_steps} before next review.\n\n",
   )
-  if !(cycle_summary.is_empty()) {
+  if !cycle_summary.is_empty() {
     buf.write_string("## Previous Cycle Summary\n")
     buf.write_string(cycle_summary)
     buf.write_string("\n\n")
   }
-  if !(context.is_empty()) {
+  if !context.is_empty() {
     buf.write_string("## Current Project State\n")
     buf.write_string(context)
     buf.write_string("\n")
   }
-  if !(prev_output.is_empty()) {
+  if !prev_output.is_empty() {
     buf.write_string("## Previous Iteration Output\n")
     buf.write_string(truncate(prev_output, 2000))
     buf.write_string("\n\n")
@@ -700,7 +704,7 @@ fn build_improvement_task(
 ///|
 /// Build a human-readable summary of what happened in this cycle
 fn build_cycle_summary(
-  iteration : Int,
+  iteration : Int32,
   dev_outputs : Array[String],
   review_summary : String,
 ) -> String {
@@ -713,7 +717,7 @@ fn build_cycle_summary(
     buf.write_string(truncate(output, 1000))
     buf.write_string("\n\n")
   }
-  if !(review_summary.is_empty()) {
+  if !review_summary.is_empty() {
     buf.write_string("### Review\n")
     buf.write_string(truncate(review_summary, 500))
     buf.write_string("\n")
@@ -730,9 +734,9 @@ fn build_next_task(
   rlm : Bool,
   review_summary : String,
   prev_output : String,
-  current_step? : Int = 1,
-  total_steps? : Int = 1,
-  cycle_summary? : String = "",
+  current_step~ : Int32 = 1,
+  total_steps~ : Int32 = 1,
+  cycle_summary~ : String = "",
 ) -> String {
   match (plan_path, rlm) {
     (Some(path), true) => {
@@ -770,7 +774,7 @@ fn build_continuation_task(
   buf.write_string(
     "You are in an autonomous development loop. Your job is to continuously improve this project.\n\n",
   )
-  if !(context.is_empty()) {
+  if !context.is_empty() {
     buf.write_string("## Current Project State\n")
     buf.write_string(context)
     buf.write_string("\n")
@@ -778,7 +782,7 @@ fn build_continuation_task(
   buf.write_string("## Previous Task (completed)\n")
   buf.write_string(prev_task)
   buf.write_string("\n\n")
-  if !(review_summary.is_empty()) {
+  if !review_summary.is_empty() {
     buf.write_string("## Review Feedback\n")
     buf.write_string(truncate(review_summary, 2000))
     buf.write_string("\n\n")
@@ -814,7 +818,7 @@ fn run_repl(
   initial_task : String?,
   dev_kind : @types.AgentKind?,
   review_kind : @types.AgentKind?,
-  review_interval : Int?,
+  review_interval : Int32?,
   lang : String,
 ) -> Unit {
   let loaded_config = load_config(config_path)
@@ -942,7 +946,7 @@ fn run_repl(
     log("HEARTBEAT", "Task: \{truncate(next_task, 120)}")
     // ── Check for user interrupt before dev ──
     let interrupt = check_interrupt()
-    if !(interrupt.is_empty()) {
+    if !interrupt.is_empty() {
       log("USER", "Applying user instructions: \{truncate(interrupt, 100)}")
       next_task = next_task +
         "\n\n## Additional Instructions from User\n" +
@@ -965,7 +969,7 @@ fn run_repl(
     let mut iter_cache_read = 0
     let mut iter_cache_write = 0
     let mut iter_cost_usd = 0.0
-    let on_usage : (Int, Int, Int, Int, Double) -> Unit = fn(
+    let on_usage : (Int32, Int32, Int32, Int32, Double) -> Unit = fn(
       it,
       ot,
       cr,
@@ -994,7 +998,7 @@ fn run_repl(
     accumulated_dev_outputs.push(truncate(dev_result, 5000))
     // ── Check for user interrupt after dev ──
     let post_dev_interrupt = check_interrupt()
-    if !(post_dev_interrupt.is_empty()) {
+    if !post_dev_interrupt.is_empty() {
       log(
         "USER",
         "User instructions for review: \{truncate(post_dev_interrupt, 100)}",
@@ -1044,7 +1048,7 @@ fn run_repl(
       })
       // Build next task without review feedback
       let user_input = check_interrupt()
-      if !(user_input.is_empty()) {
+      if !user_input.is_empty() {
         log("USER", "Using user instructions: \{truncate(user_input, 100)}")
         next_task = user_input
       } else {
@@ -1058,7 +1062,7 @@ fn run_repl(
           cycle_summary=last_cycle_summary,
         )
       }
-      if !(post_dev_interrupt.is_empty()) {
+      if !post_dev_interrupt.is_empty() {
         next_task = next_task +
           "\n\n## Additional Instructions from User\n" +
           post_dev_interrupt
@@ -1133,7 +1137,7 @@ fn run_repl(
         )
         // Check for user interrupt → use as next task
         let user_input = check_interrupt()
-        if !(user_input.is_empty()) {
+        if !user_input.is_empty() {
           log("USER", "Using user instructions: \{truncate(user_input, 100)}")
           next_task = user_input
         } else {
@@ -1148,7 +1152,7 @@ fn run_repl(
           )
         }
         // Also apply any post-dev interrupt that wasn't consumed
-        if !(post_dev_interrupt.is_empty()) {
+        if !post_dev_interrupt.is_empty() {
           next_task = next_task +
             "\n\n## Additional Instructions from User\n" +
             post_dev_interrupt
@@ -1177,7 +1181,7 @@ fn run_repl(
         )
         // Check for queued user input first
         let queued = check_interrupt()
-        if !(queued.is_empty()) {
+        if !queued.is_empty() {
           log("USER", "Using queued instructions: \{truncate(queued, 100)}")
           next_task = queued
         } else {
@@ -1246,7 +1250,9 @@ fn run_dev(
   backends : Map[String, @agent.BoxedBackend],
   task : String,
   agent_sessions : Map[String, String],
-  on_usage? : (Int, Int, Int, Int, Double) -> Unit = fn(_, _, _, _, _) {  },
+  on_usage~ : (Int32, Int32, Int32, Int32, Double) -> Unit = fn(_, _, _, _, _) {
+
+  },
 ) -> String {
   let id = dev_id.unwrap_or("dev")
   match backends.get(id) {
@@ -1286,7 +1292,7 @@ fn run_dev(
             output_tokens=ot,
             cache_read=cr,
             cache_write=cw,
-            cost_usd=cost
+            cost_usd=cost,
           ) => on_usage(it, ot, cr, cw, cost)
         }
       })
@@ -1318,19 +1324,19 @@ fn run_dev(
 fn gather_review_context() -> String {
   let buf = StringBuilder::new()
   let git_log = exec_sync("git log --oneline -10 2>/dev/null")
-  if !(git_log.is_empty()) {
+  if !git_log.is_empty() {
     buf.write_string("### Recent Commits\n```\n")
     buf.write_string(git_log)
     buf.write_string("\n```\n\n")
   }
   let git_diff_stat = exec_sync("git diff --stat HEAD 2>/dev/null")
-  if !(git_diff_stat.is_empty()) {
+  if !git_diff_stat.is_empty() {
     buf.write_string("### Uncommitted Changes\n```\n")
     buf.write_string(git_diff_stat)
     buf.write_string("\n```\n\n")
   }
   let git_staged = exec_sync("git diff --cached --stat 2>/dev/null")
-  if !(git_staged.is_empty()) {
+  if !git_staged.is_empty() {
     buf.write_string("### Staged Changes\n```\n")
     buf.write_string(git_staged)
     buf.write_string("\n```\n\n")
@@ -1346,10 +1352,12 @@ fn run_review(
   backends : Map[String, @agent.BoxedBackend],
   task : String,
   dev_output : String,
-  max_cycles : Int,
+  max_cycles : Int32,
   agent_sessions : Map[String, String],
   lang : String,
-  on_usage? : (Int, Int, Int, Int, Double) -> Unit = fn(_, _, _, _, _) {  },
+  on_usage~ : (Int32, Int32, Int32, Int32, Double) -> Unit = fn(_, _, _, _, _) {
+
+  },
 ) -> ReviewOutcome {
   match backends.get(reviewer_id) {
     Some(backend) => {
@@ -1387,7 +1395,7 @@ fn run_review(
             output_tokens=ot,
             cache_read=cr,
             cache_write=cw,
-            cost_usd=cost
+            cost_usd=cost,
           ) => on_usage(it, ot, cr, cw, cost)
           _ => ()
         }

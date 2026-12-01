@@ -23,15 +23,13 @@ pub fn ReviewAgent::perspectives(Self) -> Array[ReviewPerspective]
 pub fn ReviewAgent::review(Self, @types.Task, @agent.BoxedBackend, context? : String, on_event? : (@types.AgentEvent) -> Unit) -> @types.ReviewResult
 pub fn ReviewAgent::review_perspective(Self, ReviewPerspective, @types.Task, @agent.BoxedBackend, String, on_event? : (@types.AgentEvent) -> Unit) -> @types.ReviewResult
 
+#derive(Eq, Show)
 pub(all) enum ReviewPerspective {
   CodeQuality
   Performance
   Security
 }
-pub impl Eq for ReviewPerspective
-pub impl Show for ReviewPerspective
 
 // Type aliases
 
 // Traits
-

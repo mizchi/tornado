@@ -3,7 +3,7 @@ test "push: single complete line" {
   let lb = LineBuffer::new()
   let lines : Array[String] = []
   lb.push("hello\n", fn(line) { lines.push(line) })
-  inspect(
+  @debug.debug_inspect(
     lines,
     content=(
       #|["hello"]
@@ -16,7 +16,7 @@ test "push: multiple complete lines in one chunk" {
   let lb = LineBuffer::new()
   let lines : Array[String] = []
   lb.push("hello\nworld\n", fn(line) { lines.push(line) })
-  inspect(
+  @debug.debug_inspect(
     lines,
     content=(
       #|["hello", "world"]
@@ -50,14 +50,14 @@ test "push: partial then complete across chunks" {
     ),
   )
   lb.push("lo\nwor", on_line)
-  inspect(
+  @debug.debug_inspect(
     lines,
     content=(
       #|["hello"]
     ),
   )
   lb.push("ld\n", on_line)
-  inspect(
+  @debug.debug_inspect(
     lines,
     content=(
       #|["hello", "world"]
@@ -71,14 +71,14 @@ test "flush: emits remaining content" {
   let lines : Array[String] = []
   let on_line = fn(line : String) { lines.push(line) }
   lb.push("hello\nworld", on_line)
-  inspect(
+  @debug.debug_inspect(
     lines,
     content=(
       #|["hello"]
     ),
   )
   lb.flush(on_line)
-  inspect(
+  @debug.debug_inspect(
     lines,
     content=(
       #|["hello", "world"]
@@ -117,7 +117,7 @@ test "push: only newline" {
   let lb = LineBuffer::new()
   let lines : Array[String] = []
   lb.push("\n", fn(line) { lines.push(line) })
-  inspect(
+  @debug.debug_inspect(
     lines,
     content=(
       #|[""]
@@ -130,7 +130,7 @@ test "push: consecutive newlines" {
   let lb = LineBuffer::new()
   let lines : Array[String] = []
   lb.push("a\n\nb\n", fn(line) { lines.push(line) })
-  inspect(
+  @debug.debug_inspect(
     lines,
     content=(
       #|["a", "", "b"]
@@ -143,7 +143,7 @@ test "push: CRLF handling" {
   let lb = LineBuffer::new()
   let lines : Array[String] = []
   lb.push("hello\r\nworld\r\n", fn(line) { lines.push(line) })
-  inspect(
+  @debug.debug_inspect(
     lines,
     content=(
       #|["hello", "world"]
