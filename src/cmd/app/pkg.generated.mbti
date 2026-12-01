@@ -16,7 +16,7 @@ pub fn prompt_sync(String) -> String
 
 pub fn read_file_sync(String) -> String
 
-pub fn sleep_ms(Int) -> Unit
+pub fn sleep_ms(Int32) -> Unit
 
 pub fn start_stdin_watcher() -> Unit
 
@@ -32,4 +32,3 @@ type SessionState
 // Type aliases
 
 // Traits
-

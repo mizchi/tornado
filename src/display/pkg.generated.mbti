@@ -2,7 +2,7 @@
 package "mizchi/tornado/display"
 
 // Values
-pub fn count_lines(String) -> Int
+pub fn count_lines(String) -> Int32
 
 pub fn format_agent_output_line(String) -> String?
 
@@ -28,7 +28,7 @@ pub fn format_tool_call(String, String) -> String
 
 pub fn format_tool_result(String, String) -> String
 
-pub fn truncate(String, Int) -> String
+pub fn truncate(String, Int32) -> String
 
 // Errors
 
@@ -37,4 +37,3 @@ pub fn truncate(String, Int) -> String
 // Type aliases
 
 // Traits
-

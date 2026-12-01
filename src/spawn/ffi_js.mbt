@@ -9,7 +9,7 @@ pub fn spawn_streaming(
   args_json : String,
   on_stdout : (String) -> Unit,
   on_stderr : (String) -> Unit,
-  on_close : (Int) -> Unit,
+  on_close : (Int32) -> Unit,
 ) -> Unit {
   js_spawn_streaming(program, args_json, on_stdout, on_stderr, on_close)
 }
@@ -20,7 +20,7 @@ extern "js" fn js_spawn_streaming(
   args_json : String,
   on_stdout : (String) -> Unit,
   on_stderr : (String) -> Unit,
-  on_close : (Int) -> Unit,
+  on_close : (Int32) -> Unit,
 ) -> Unit =
   #|(program, argsJson, onStdout, onStderr, onClose) => {
   #|  const { spawn } = require('child_process');
@@ -45,7 +45,7 @@ pub fn spawn_lines_raw(
   args_json : String,
   on_line : (String) -> Unit,
   on_stderr : (String) -> Unit,
-  on_close : (Int) -> Unit,
+  on_close : (Int32) -> Unit,
 ) -> Unit {
   js_spawn_lines_raw(program, args_json, on_line, on_stderr, on_close)
 }
@@ -56,7 +56,7 @@ extern "js" fn js_spawn_lines_raw(
   args_json : String,
   on_line : (String) -> Unit,
   on_stderr : (String) -> Unit,
-  on_close : (Int) -> Unit,
+  on_close : (Int32) -> Unit,
 ) -> Unit =
   #|(program, argsJson, onLine, onStderr, onClose) => {
   #|  const { spawn } = require('child_process');

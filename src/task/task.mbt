@@ -2,13 +2,13 @@
 /// TaskManager handles task lifecycle and assignment
 pub struct TaskManager {
   tasks : Array[@types.Task]
-  mut next_id : Int
+  mut next_id : Int32
 }
 
 ///|
 /// Create a new TaskManager
 pub fn TaskManager::new() -> TaskManager {
-  { tasks: [], next_id: 1 }
+  { tasks: [], next_id: 1, }
 }
 
 ///|
@@ -16,7 +16,7 @@ pub fn TaskManager::new() -> TaskManager {
 pub fn TaskManager::add_task(
   self : TaskManager,
   description : String,
-  parent_id? : String? = None,
+  parent_id~ : String? = None,
 ) -> @types.Task {
   let id = "task-\{self.next_id}"
   self.next_id += 1
@@ -65,13 +65,13 @@ pub fn TaskManager::assign_next(
 
 ///|
 /// Get total task count
-pub fn TaskManager::total(self : TaskManager) -> Int {
+pub fn TaskManager::total(self : TaskManager) -> Int32 {
   self.tasks.length()
 }
 
 ///|
 /// Get completed task count
-pub fn TaskManager::completed_count(self : TaskManager) -> Int {
+pub fn TaskManager::completed_count(self : TaskManager) -> Int32 {
   self.tasks.iter().filter(fn(t) { t.is_done() }).count()
 }
 
@@ -87,7 +87,7 @@ pub fn TaskManager::all_done(self : TaskManager) -> Bool {
 pub fn TaskManager::parse_tasks(
   self : TaskManager,
   output : String,
-  parent_id? : String? = None,
+  parent_id~ : String? = None,
 ) -> Array[@types.Task] {
   let result : Array[@types.Task] = []
   let lines = output.split("\n")
@@ -98,7 +98,7 @@ pub fn TaskManager::parse_tasks(
     }
     // Strip leading numbering like "1. " or "- "
     let desc = strip_prefix(trimmed)
-    if !(desc.is_empty()) {
+    if !desc.is_empty() {
       result.push(self.add_task(desc, parent_id~))
     }
   }

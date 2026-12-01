@@ -4,6 +4,4 @@ import {
   "mizchi/tui/vnode",
 }
 
-options(
-  "supported-targets": "js",
-)
+supported_targets = "js"

@@ -5,11 +5,11 @@ pub(all) enum CliCommand {
     plan_path~ : String?,
     dev_kind~ : @types.AgentKind?,
     review_kind~ : @types.AgentKind?,
-    review_interval~ : Int?,
+    review_interval~ : Int32?,
     rlm~ : Bool,
     ralph~ : Bool,
     lang~ : String?,
-    warnings~ : Array[String]
+    warnings~ : Array[String],
   )
   Validate(String?)
   Help
@@ -54,9 +54,9 @@ pub fn parse_cli_args(
 /// Apply --dev/--review kind overrides and --review-interval to config.
 pub fn apply_overrides(
   config : @config.ProjectConfig,
-  dev_kind? : @types.AgentKind? = None,
-  review_kind? : @types.AgentKind? = None,
-  review_interval? : Int? = None,
+  dev_kind~ : @types.AgentKind? = None,
+  review_kind~ : @types.AgentKind? = None,
+  review_interval~ : Int32? = None,
 ) -> @config.ProjectConfig {
   let agents : Array[@types.AgentConfig] = []
   for agent in config.agents {
@@ -104,8 +104,8 @@ pub fn apply_overrides(
 /// Backward-compatible alias
 pub fn apply_kind_overrides(
   config : @config.ProjectConfig,
-  dev_kind? : @types.AgentKind? = None,
-  review_kind? : @types.AgentKind? = None,
+  dev_kind~ : @types.AgentKind? = None,
+  review_kind~ : @types.AgentKind? = None,
 ) -> @config.ProjectConfig {
   apply_overrides(config, dev_kind~, review_kind~)
 }
@@ -130,7 +130,7 @@ fn parse_run_args(
   let mut plan_path : String? = None
   let mut dev_kind : @types.AgentKind? = None
   let mut review_kind : @types.AgentKind? = None
-  let mut review_interval : Int? = None
+  let mut review_interval : Int32? = None
   let mut rlm : Bool = false
   let mut ralph : Bool = false
   let mut lang : String? = None
@@ -268,7 +268,7 @@ fn parse_kind_alias(raw : String) -> @types.AgentKind? {
 }
 
 ///|
-fn parse_positive_int(s : String) -> Int? {
+fn parse_positive_int(s : String) -> Int32? {
   if s.is_empty() {
     return None
   }
@@ -287,7 +287,7 @@ fn parse_positive_int(s : String) -> Int? {
 }
 
 ///|
-fn drop_prefix(args : Array[String], start : Int) -> Array[String] {
+fn drop_prefix(args : Array[String], start : Int32) -> Array[String] {
   let result : Array[String] = []
   let len = args.length()
   let mut i = start

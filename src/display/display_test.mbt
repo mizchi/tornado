@@ -31,7 +31,10 @@ test "format_agent_output_line strips Claude marker" {
   let result = @display.format_agent_output_line(
     "⏺ 分析結果をまとめます。",
   )
-  inspect(result, content="Some(\"分析結果をまとめます。\")")
+  @debug.debug_inspect(
+    result,
+    content="Some(\"分析結果をまとめます。\")",
+  )
 }
 
 ///|
@@ -39,7 +42,7 @@ test "format_agent_output_line strips Codex bullet marker" {
   let result = @display.format_agent_output_line(
     "• Ran \"/bin/zsh -lc 'moon check --target js'\"",
   )
-  inspect(
+  @debug.debug_inspect(
     result,
     content="Some(\"Ran \\\"/bin/zsh -lc 'moon check --target js'\\\"\")",
   )
@@ -50,7 +53,7 @@ test "format_agent_output_line strips tree marker" {
   let result = @display.format_agent_output_line(
     "  └ Finished. moon: ran 86 tasks, now up to date",
   )
-  inspect(
+  @debug.debug_inspect(
     result,
     content="Some(\"Finished. moon: ran 86 tasks, now up to date\")",
   )
@@ -67,7 +70,7 @@ test "format_agent_output_line hides separator line" {
 ///|
 test "format_agent_output_line keeps plain line" {
   let result = @display.format_agent_output_line("検証は通りました。")
-  inspect(result, content="Some(\"検証は通りました。\")")
+  @debug.debug_inspect(result, content="Some(\"検証は通りました。\")")
 }
 
 ///|
@@ -75,7 +78,7 @@ test "format_agent_panel_entry prefixes normalized line" {
   let result = @display.format_agent_panel_entry(
     "dev-1", "• Ran \"/bin/zsh -lc 'moon check --target js'\"",
   )
-  inspect(
+  @debug.debug_inspect(
     result,
     content="Some(\"  [dev-1] Ran \\\"/bin/zsh -lc 'moon check --target js'\\\"\")",
   )

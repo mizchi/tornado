@@ -4,6 +4,7 @@ package "mizchi/tornado/agent"
 import {
   "mizchi/llm",
   "mizchi/tornado/types",
+  "moonbitlang/core/json",
 }
 
 // Values
@@ -11,15 +12,15 @@ pub fn create_backend(@types.AgentConfig) -> BoxedBackend
 
 pub fn create_backends(Array[@types.AgentConfig]) -> Map[String, BoxedBackend]
 
-pub fn parse_content_block_start(Map[String, Json], (@types.AgentEvent) -> Unit) -> Unit
+pub fn parse_content_block_start(Map[String, @json.Json], (@types.AgentEvent) -> Unit) -> Unit
 
-pub fn parse_sdk_result_event(Map[String, Json], (@types.AgentEvent) -> Unit) -> Unit
+pub fn parse_sdk_result_event(Map[String, @json.Json], (@types.AgentEvent) -> Unit) -> Unit
 
-pub fn parse_system_event(Map[String, Json], (@types.AgentEvent) -> Unit) -> Unit
+pub fn parse_system_event(Map[String, @json.Json], (@types.AgentEvent) -> Unit) -> Unit
 
-pub fn parse_tool_calls(Map[String, Json], (@types.AgentEvent) -> Unit) -> Unit
+pub fn parse_tool_calls(Map[String, @json.Json], (@types.AgentEvent) -> Unit) -> Unit
 
-pub fn parse_tool_result(Map[String, Json], (@types.AgentEvent) -> Unit) -> Unit
+pub fn parse_tool_result(Map[String, @json.Json], (@types.AgentEvent) -> Unit) -> Unit
 
 pub fn run_claude_sdk(String) -> String
 
@@ -28,6 +29,12 @@ pub fn run_codex_sdk(String) -> String
 // Errors
 
 // Types and methods
+pub struct AbortedMockBackend {
+  mut call_count : Int32
+}
+pub fn AbortedMockBackend::boxed(Self) -> BoxedBackend
+pub fn AbortedMockBackend::new() -> Self
+
 pub struct ApiBackend {
   provider : @llm.BoxedProvider
 }
@@ -47,7 +54,7 @@ pub fn BoxedBackend::set_session_id(Self, String) -> Unit
 
 pub struct FailingMockBackend {
   error_msg : String
-  mut call_count : Int
+  mut call_count : Int32
 }
 pub fn FailingMockBackend::boxed(Self) -> BoxedBackend
 pub fn FailingMockBackend::new(error_msg? : String) -> Self
@@ -84,9 +91,8 @@ pub fn SubprocessBackend::set_session_id(Self, String) -> Unit
 
 // Traits
 pub(open) trait AgentBackend {
-  run(Self, String, String, (@types.AgentEvent) -> Unit) -> @types.AgentResult
-  name(Self) -> String
-  set_session_id(Self, String) -> Unit
-  get_session_id(Self) -> String
+  fn run(Self, String, String, (@types.AgentEvent) -> Unit) -> @types.AgentResult
+  fn name(Self) -> String
+  fn set_session_id(Self, String) -> Unit
+  fn get_session_id(Self) -> String
 }
-

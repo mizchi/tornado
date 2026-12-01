@@ -17,7 +17,7 @@ test "parse_cli_args flags only" {
       rlm~,
       ralph=_ralph,
       lang~,
-      warnings~
+      warnings~,
     ) => {
       inspect(config, content="None")
       inspect(plan, content="None")
@@ -46,10 +46,10 @@ test "parse_cli_args first positional file is plan" {
       rlm=_rlm,
       ralph=_ralph,
       lang=_lang,
-      warnings~
+      warnings~,
     ) => {
       inspect(config, content="None")
-      inspect(plan, content="Some(\"plan.md\")")
+      @debug.debug_inspect(plan, content="Some(\"plan.md\")")
       inspect(dev, content="Some(Codex)")
       assert_true(warnings.is_empty())
     }
@@ -71,9 +71,9 @@ test "parse_cli_args supports --config=value" {
       rlm=_rlm,
       ralph=_ralph,
       lang=_lang,
-      warnings~
+      warnings~,
     ) => {
-      inspect(config, content="Some(\"config.json\")")
+      @debug.debug_inspect(config, content="Some(\"config.json\")")
       inspect(plan, content="None")
       inspect(dev, content="None")
       inspect(review, content="Some(Codex)")
@@ -97,9 +97,9 @@ test "parse_cli_args supports --config <value>" {
       rlm=_rlm,
       ralph=_ralph,
       lang=_lang,
-      warnings~
+      warnings~,
     ) => {
-      inspect(config, content="Some(\"config.json\")")
+      @debug.debug_inspect(config, content="Some(\"config.json\")")
       inspect(plan, content="None")
       inspect(dev, content="None")
       inspect(review, content="Some(Codex)")
@@ -114,7 +114,8 @@ test "parse_cli_args validate command" {
   let args = ["tornado", "validate", "config.json"]
   let parsed = @cli.parse_cli_args(args, file_exists_mock)
   match parsed {
-    Validate(path) => inspect(path, content="Some(\"config.json\")")
+    Validate(path) =>
+      @debug.debug_inspect(path, content="Some(\"config.json\")")
     _ => panic()
   }
 }
@@ -133,7 +134,7 @@ test "parse_cli_args warns on non-file positional argument" {
       rlm=_rlm,
       ralph=_ralph,
       lang=_lang,
-      warnings~
+      warnings~,
     ) => {
       inspect(config, content="None")
       inspect(plan, content="None")
@@ -158,7 +159,7 @@ test "parse_cli_args --review-interval=3" {
       rlm~,
       ralph=_ralph,
       lang=_lang,
-      warnings~
+      warnings~,
     ) => {
       inspect(dev, content="Some(Codex)")
       inspect(ri, content="Some(3)")
@@ -183,9 +184,9 @@ test "parse_cli_args --rlm flag" {
       rlm~,
       ralph=_ralph,
       lang=_lang,
-      warnings~
+      warnings~,
     ) => {
-      inspect(plan, content="Some(\"plan.md\")")
+      @debug.debug_inspect(plan, content="Some(\"plan.md\")")
       inspect(rlm, content="true")
       assert_true(warnings.is_empty())
     }
@@ -207,7 +208,7 @@ test "parse_cli_args --review-interval invalid warns" {
       rlm=_rlm,
       ralph=_ralph,
       lang=_lang,
-      warnings~
+      warnings~,
     ) => {
       inspect(ri, content="None")
       assert_true(warnings.length() == 1)
@@ -231,7 +232,7 @@ test "parse_cli_args --review-interval=0 warns" {
       rlm=_rlm,
       ralph=_ralph,
       lang=_lang,
-      warnings~
+      warnings~,
     ) => {
       inspect(ri, content="None")
       assert_true(warnings.length() == 1)
@@ -255,10 +256,10 @@ test "parse_cli_args --lang=ja" {
       rlm=_rlm,
       ralph=_ralph,
       lang~,
-      warnings~
+      warnings~,
     ) => {
       inspect(dev, content="Some(Codex)")
-      inspect(lang, content="Some(\"ja\")")
+      @debug.debug_inspect(lang, content="Some(\"ja\")")
       assert_true(warnings.is_empty())
     }
     _ => panic()
@@ -279,9 +280,9 @@ test "parse_cli_args --lang=en" {
       rlm=_rlm,
       ralph=_ralph,
       lang~,
-      warnings~
+      warnings~,
     ) => {
-      inspect(lang, content="Some(\"en\")")
+      @debug.debug_inspect(lang, content="Some(\"en\")")
       assert_true(warnings.is_empty())
     }
     _ => panic()
@@ -302,9 +303,9 @@ test "parse_cli_args --lang=auto" {
       rlm=_rlm,
       ralph=_ralph,
       lang~,
-      warnings~
+      warnings~,
     ) => {
-      inspect(lang, content="Some(\"auto\")")
+      @debug.debug_inspect(lang, content="Some(\"auto\")")
       assert_true(warnings.is_empty())
     }
     _ => panic()
@@ -325,7 +326,7 @@ test "parse_cli_args --lang=invalid warns" {
       rlm=_rlm,
       ralph=_ralph,
       lang~,
-      warnings~
+      warnings~,
     ) => {
       inspect(lang, content="None")
       assert_true(warnings.length() == 1)
@@ -380,7 +381,7 @@ test "parse_cli_args --ralph flag" {
       rlm~,
       ralph~,
       lang=_lang,
-      warnings~
+      warnings~,
     ) => {
       inspect(ralph, content="true")
       inspect(rlm, content="false")
@@ -405,7 +406,7 @@ test "parse_cli_args --ralph and --rlm together" {
       rlm~,
       ralph~,
       lang=_lang,
-      warnings~
+      warnings~,
     ) => {
       inspect(ralph, content="true")
       inspect(rlm, content="true")
@@ -429,7 +430,7 @@ test "parse_cli_args ralph defaults to false" {
       rlm=_rlm,
       ralph~,
       lang=_lang,
-      warnings=_warnings
+      warnings=_warnings,
     ) => inspect(ralph, content="false")
     _ => panic()
   }

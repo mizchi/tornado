@@ -3,7 +3,7 @@
 pub struct TuiState {
   sessions : Map[String, @types.Session]
   mut active_session_id : String
-  mut active_tab : Int // index into agent list
+  mut active_tab : Int32 // index into agent list
   agent_logs : Map[String, Array[String]]
   phase_log : Array[String]
 }
@@ -60,7 +60,7 @@ pub fn TuiState::append_log(
 pub fn TuiState::get_logs(
   self : TuiState,
   agent_id : String,
-  max_lines? : Int = 20,
+  max_lines~ : Int32 = 20,
 ) -> Array[String] {
   match self.agent_logs.get(agent_id) {
     Some(logs) => {

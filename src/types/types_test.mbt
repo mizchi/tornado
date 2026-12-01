@@ -10,9 +10,9 @@ test "Task::new creates pending task" {
 test "Task::assign sets InProgress" {
   let t = @types.Task::new("t1", "do something")
   t.assign("agent-1")
-  inspect(t.status, content="InProgress(\"agent-1\")")
-  assert_true(!(t.is_pending()))
-  assert_true(!(t.is_done()))
+  @debug.debug_inspect(t.status, content="InProgress(\"agent-1\")")
+  assert_true(!t.is_pending())
+  assert_true(!t.is_done())
 }
 
 ///|
@@ -21,7 +21,7 @@ test "Task::complete sets Done" {
   t.assign("agent-1")
   t.complete("result here")
   inspect(t.status, content="Done")
-  inspect(t.result, content="Some(\"result here\")")
+  @debug.debug_inspect(t.result, content="Some(\"result here\")")
   assert_true(t.is_done())
 }
 
@@ -29,7 +29,7 @@ test "Task::complete sets Done" {
 test "Task::fail sets Failed" {
   let t = @types.Task::new("t1", "do something")
   t.fail("error occurred")
-  inspect(t.status, content="Failed(\"error occurred\")")
+  @debug.debug_inspect(t.status, content="Failed(\"error occurred\")")
 }
 
 ///|
@@ -68,11 +68,11 @@ test "AgentRole show" {
 ///|
 test "ReviewVerdict show" {
   inspect(@types.ReviewVerdict::Approved, content="Approved")
-  inspect(
+  @debug.debug_inspect(
     @types.ReviewVerdict::NeedsChanges(["fix typo"]),
     content="NeedsChanges([\"fix typo\"])",
   )
-  inspect(
+  @debug.debug_inspect(
     @types.ReviewVerdict::Rejected("bad code"),
     content="Rejected(\"bad code\")",
   )
@@ -81,7 +81,7 @@ test "ReviewVerdict show" {
 ///|
 test "Task with parent_id" {
   let t = @types.Task::new("t2", "sub-task", parent_id=Some("t1"))
-  inspect(t.parent_id, content="Some(\"t1\")")
+  @debug.debug_inspect(t.parent_id, content="Some(\"t1\")")
 }
 
 ///|
@@ -95,7 +95,7 @@ test "MilestoneStatus show" {
   inspect(@types.MilestoneStatus::Pending, content="Pending")
   inspect(@types.MilestoneStatus::InProgress, content="InProgress")
   inspect(@types.MilestoneStatus::Done, content="Done")
-  inspect(
+  @debug.debug_inspect(
     @types.MilestoneStatus::Failed("timeout"),
     content="Failed(\"timeout\")",
   )
@@ -130,34 +130,46 @@ test "RalphTask creation and status update" {
   t.status = @types.TaskStatus::Done
   t.result = Some("all tests pass")
   inspect(t.status, content="Done")
-  inspect(t.result, content="Some(\"all tests pass\")")
+  @debug.debug_inspect(t.result, content="Some(\"all tests pass\")")
 }
 
 ///|
 test "RalphPhase show" {
-  inspect(@types.RalphPhase::LoadingMilestones, content="LoadingMilestones")
-  inspect(@types.RalphPhase::Planning("m1"), content="Planning(\"m1\")")
-  inspect(
+  @debug.debug_inspect(
+    @types.RalphPhase::LoadingMilestones,
+    content="LoadingMilestones",
+  )
+  @debug.debug_inspect(
+    @types.RalphPhase::Planning("m1"),
+    content="Planning(\"m1\")",
+  )
+  @debug.debug_inspect(
     @types.RalphPhase::ExecutingWave("m1", 0),
     content="ExecutingWave(\"m1\", 0)",
   )
-  inspect(@types.RalphPhase::Verifying("m1", 1), content="Verifying(\"m1\", 1)")
-  inspect(@types.RalphPhase::Reworking("m1", 0), content="Reworking(\"m1\", 0)")
-  inspect(
+  @debug.debug_inspect(
+    @types.RalphPhase::Verifying("m1", 1),
+    content="Verifying(\"m1\", 1)",
+  )
+  @debug.debug_inspect(
+    @types.RalphPhase::Reworking("m1", 0),
+    content="Reworking(\"m1\", 0)",
+  )
+  @debug.debug_inspect(
     @types.RalphPhase::MilestoneComplete("m1"),
     content="MilestoneComplete(\"m1\")",
   )
-  inspect(@types.RalphPhase::AllComplete, content="AllComplete")
+  @debug.debug_inspect(@types.RalphPhase::AllComplete, content="AllComplete")
 }
 
 ///|
 test "VerifierVerdict show" {
   inspect(@types.VerifierVerdict::Approved, content="Approved")
-  inspect(
+  @debug.debug_inspect(
     @types.VerifierVerdict::NeedsRework(["t1: fix error handling"]),
     content="NeedsRework([\"t1: fix error handling\"])",
   )
-  inspect(
+  @debug.debug_inspect(
     @types.VerifierVerdict::MilestoneFailed("critical failure"),
     content="MilestoneFailed(\"critical failure\")",
   )

@@ -1,5 +1,5 @@
 ///|
-fn make_ralph_config(ralph_enabled? : Bool = true) -> @config.ProjectConfig {
+fn make_ralph_config(ralph_enabled~ : Bool = true) -> @config.ProjectConfig {
   let planner_agent : @types.AgentConfig = {
     id: "planner",
     kind: Mock,
@@ -65,7 +65,7 @@ test "RalphLoop full cycle with single milestone" {
   backends["verifier"] = verifier_mock.boxed()
   let infos : Array[String] = []
   let cb = @types.OrchestratorCallbacks::noop()
-  let callbacks = { ..cb, on_info: fn(msg) { infos.push(msg) } }
+  let callbacks = { ..cb, on_info: fn(msg) { infos.push(msg) }, }
   let rl = @ralph.RalphLoop::new(config, mgr, backends, callbacks)
   rl.run()
   // Milestone should be complete
@@ -140,7 +140,7 @@ test "RalphLoop with rework cycle" {
   backends["verifier"] = verifier_mock.boxed()
   let infos : Array[String] = []
   let cb = @types.OrchestratorCallbacks::noop()
-  let callbacks = { ..cb, on_info: fn(msg) { infos.push(msg) } }
+  let callbacks = { ..cb, on_info: fn(msg) { infos.push(msg) }, }
   let rl = @ralph.RalphLoop::new(config, mgr, backends, callbacks)
   rl.run()
   // Should have rework info
@@ -176,7 +176,7 @@ test "RalphLoop milestone failure" {
   backends["verifier"] = verifier_mock.boxed()
   let infos : Array[String] = []
   let cb = @types.OrchestratorCallbacks::noop()
-  let callbacks = { ..cb, on_info: fn(msg) { infos.push(msg) } }
+  let callbacks = { ..cb, on_info: fn(msg) { infos.push(msg) }, }
   let rl = @ralph.RalphLoop::new(config, mgr, backends, callbacks)
   rl.run()
   // Milestone should be failed
@@ -299,7 +299,7 @@ test "RalphLoop multi-wave execution" {
   backends["verifier"] = verifier_mock.boxed()
   let infos : Array[String] = []
   let cb = @types.OrchestratorCallbacks::noop()
-  let callbacks = { ..cb, on_info: fn(msg) { infos.push(msg) } }
+  let callbacks = { ..cb, on_info: fn(msg) { infos.push(msg) }, }
   let rl = @ralph.RalphLoop::new(config, mgr, backends, callbacks)
   rl.run()
   inspect(mgr.milestones[0].status, content="Done")
@@ -365,9 +365,7 @@ test "RalphLoop with failing builder retries failed tasks" {
   let mgr = @ralph.MilestoneManager::load_from_json(json)
   let planner_mock = @agent.MockBackend::new(default_response="unused")
   // Builder always fails
-  let builder_fail = @agent.FailingMockBackend::new(
-    error_msg="API rate limit",
-  )
+  let builder_fail = @agent.FailingMockBackend::new(error_msg="API rate limit")
   // Verifier also fails (returning NeedsRework instead of silent approve)
   let verifier_fail = @agent.FailingMockBackend::new(
     error_msg="connection timeout",
@@ -378,13 +376,11 @@ test "RalphLoop with failing builder retries failed tasks" {
   backends["verifier"] = verifier_fail.boxed()
   let infos : Array[String] = []
   let cb = @types.OrchestratorCallbacks::noop()
-  let callbacks = { ..cb, on_info: fn(msg) { infos.push(msg) } }
+  let callbacks = { ..cb, on_info: fn(msg) { infos.push(msg) }, }
   let rl = @ralph.RalphLoop::new(config, mgr, backends, callbacks)
   rl.run()
   // Should hit max rework attempts and eventually accept
-  assert_true(
-    infos.iter().any(fn(m) { m.contains("Max rework attempts") }),
-  )
+  assert_true(infos.iter().any(fn(m) { m.contains("Max rework attempts") }))
   // Task should have been retried (rework attempts)
   assert_true(infos.iter().any(fn(m) { m.contains("Rework needed") }))
 }

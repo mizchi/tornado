@@ -105,9 +105,7 @@ test "VerifierAgent::verify returns NeedsRework on backend failure" {
   // When the verifier backend fails, it should NOT silently approve.
   // Instead, it should return NeedsRework to trigger a retry.
   let v = @ralph.VerifierAgent::new()
-  let failing = @agent.FailingMockBackend::new(
-    error_msg="connection timeout",
-  )
+  let failing = @agent.FailingMockBackend::new(error_msg="connection timeout")
   let backend = failing.boxed()
   let milestone : @types.Milestone = {
     id: "m1",

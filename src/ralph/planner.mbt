@@ -8,10 +8,10 @@ pub struct PlannerAgent {
 ///|
 /// Create a new planner agent
 pub fn PlannerAgent::new(
-  agent_id? : String = "planner",
-  lang? : String = "en",
+  agent_id~ : String = "planner",
+  lang~ : String = "en",
 ) -> PlannerAgent {
-  { agent_id, lang }
+  { agent_id, lang, }
 }
 
 ///|
@@ -36,7 +36,7 @@ pub fn PlannerAgent::build_plan_prompt(
   prompt.write_string("\nGoal: ")
   prompt.write_string(milestone.goal)
   prompt.write_string("\n\n")
-  if !(project_context.is_empty()) {
+  if !project_context.is_empty() {
     prompt.write_string("## Project Context\n")
     prompt.write_string(project_context)
     prompt.write_string("\n\n")
@@ -81,7 +81,7 @@ pub fn PlannerAgent::build_milestone_design_prompt(
   )
   prompt.write_string(lang_instruction)
   prompt.write_string("\n\n")
-  if !(project_context.is_empty()) {
+  if !project_context.is_empty() {
     prompt.write_string("## Project Context\n")
     prompt.write_string(project_context)
     prompt.write_string("\n\n")
@@ -106,7 +106,7 @@ pub fn PlannerAgent::design_milestones(
   backend : @agent.BoxedBackend,
   project_context : String,
   mgr : MilestoneManager,
-  on_event? : (@types.AgentEvent) -> Unit = fn(_e) {  },
+  on_event~ : (@types.AgentEvent) -> Unit = fn(_e) {  },
 ) -> Array[@types.Milestone] {
   let prompt = self.build_milestone_design_prompt(project_context)
   let system_prompt = "You are a planning agent that designs development milestones."
@@ -125,7 +125,7 @@ pub fn PlannerAgent::plan(
   backend : @agent.BoxedBackend,
   project_context : String,
   mgr : MilestoneManager,
-  on_event? : (@types.AgentEvent) -> Unit = fn(_e) {  },
+  on_event~ : (@types.AgentEvent) -> Unit = fn(_e) {  },
 ) -> Array[@types.RalphTask] {
   let prompt = self.build_plan_prompt(milestone, project_context)
   let system_prompt = "You are a planning agent that breaks down milestones into executable tasks."

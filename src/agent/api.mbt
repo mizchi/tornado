@@ -8,20 +8,20 @@ pub struct ApiBackend {
 /// Create an ApiBackend with an Anthropic provider
 pub fn ApiBackend::anthropic(
   api_key : String,
-  model? : String = @llm.default_anthropic_model,
+  model~ : String = @llm.default_anthropic_model,
 ) -> ApiBackend {
   let provider = @anthropic.AnthropicProvider::new(api_key, model~)
-  { provider: @llm.BoxedProvider::new(provider) }
+  { provider: @llm.BoxedProvider::new(provider), }
 }
 
 ///|
 /// Create an ApiBackend with an OpenAI provider
 pub fn ApiBackend::openai(
   api_key : String,
-  model? : String = @llm.default_openai_model,
+  model~ : String = @llm.default_openai_model,
 ) -> ApiBackend {
   let provider = @openai.OpenAIProvider::new(api_key, model~)
-  { provider: @llm.BoxedProvider::new(provider) }
+  { provider: @llm.BoxedProvider::new(provider), }
 }
 
 ///|
@@ -32,16 +32,21 @@ pub fn ApiBackend::from_provider(provider : @llm.BoxedProvider) -> ApiBackend {
 
 ///|
 /// AgentBackend implementation for ApiBackend
-impl AgentBackend for ApiBackend with run(self, task, system_prompt, on_output) {
+impl AgentBackend for ApiBackend with fn run(
+  self,
+  task,
+  system_prompt,
+  on_output,
+) {
   on_output(@types.AgentEvent::StatusChange(@types.AgentStatus::Running))
   let messages : Array[@llm.Message] = []
-  if !(system_prompt.is_empty()) {
+  if !system_prompt.is_empty() {
     messages.push({
       role: System,
       content: [@llm.ContentBlock::Text(system_prompt)],
     })
   }
-  messages.push({ role: User, content: [@llm.ContentBlock::Text(task)] })
+  messages.push({ role: User, content: [@llm.ContentBlock::Text(task)], })
   let buf = StringBuilder::new()
   let line_buf = OutputLineBuffer::new()
   let mut has_error = false
@@ -71,26 +76,26 @@ impl AgentBackend for ApiBackend with run(self, task, system_prompt, on_output) 
   let content = buf.to_string()
   if has_error {
     let err = error_buf.to_string()
-    { content, status: @types.AgentStatus::Failed(err), error: Some(err) }
+    { content, status: @types.AgentStatus::Failed(err), error: Some(err), }
   } else {
     on_output(@types.AgentEvent::StatusChange(@types.AgentStatus::Completed))
-    { content, status: Completed, error: None }
+    { content, status: Completed, error: None, }
   }
 }
 
 ///|
 /// AgentBackend implementation for ApiBackend
-impl AgentBackend for ApiBackend with name(_self) {
+impl AgentBackend for ApiBackend with fn name(_self) {
   "api"
 }
 
 ///|
-impl AgentBackend for ApiBackend with set_session_id(_self, _sid) {
+impl AgentBackend for ApiBackend with fn set_session_id(_self, _sid) {
 
 }
 
 ///|
-impl AgentBackend for ApiBackend with get_session_id(_self) {
+impl AgentBackend for ApiBackend with fn get_session_id(_self) {
   ""
 }
 

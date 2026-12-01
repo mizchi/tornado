@@ -45,7 +45,10 @@ test "TaskManager::assign_next assigns first pending" {
   let assigned = tm.assign_next("agent-1")
   assert_true(assigned is Some(_))
   inspect(assigned.unwrap().id, content="task-1")
-  inspect(assigned.unwrap().status, content="InProgress(\"agent-1\")")
+  @debug.debug_inspect(
+    assigned.unwrap().status,
+    content="InProgress(\"agent-1\")",
+  )
 }
 
 ///|
@@ -94,5 +97,5 @@ test "TaskManager::parse_tasks with parent_id" {
   let tm = @task.TaskManager::new()
   let tasks = tm.parse_tasks("sub-task", parent_id=Some("parent-1"))
   assert_true(tasks.length() == 1)
-  inspect(tasks[0].parent_id, content="Some(\"parent-1\")")
+  @debug.debug_inspect(tasks[0].parent_id, content="Some(\"parent-1\")")
 }

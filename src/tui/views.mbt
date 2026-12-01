@@ -2,7 +2,7 @@
 /// Render the header bar
 pub fn render_header(
   session : @types.Session,
-  agent_count : Int,
+  agent_count : Int32,
 ) -> @vnode.TuiNode {
   @vnode.row(border="single", border_color="rgb(100,100,255)", padding_x=1.0, [
     @vnode.text("tornado", fg="rgb(100,200,255)", bold=true),
@@ -16,7 +16,7 @@ pub fn render_header(
 /// Render tab bar for agent selection
 pub fn render_tabs(
   agents : Array[@types.AgentConfig],
-  active_tab : Int,
+  active_tab : Int32,
 ) -> @vnode.TuiNode {
   let tabs : Array[@vnode.TuiNode] = []
   for i, agent in agents {
@@ -36,7 +36,7 @@ pub fn render_tabs(
   } else {
     " orchestrator "
   }
-  if !(tabs.is_empty()) {
+  if !tabs.is_empty() {
     tabs.push(@vnode.text(" | ", fg="rgb(100,100,100)"))
   }
   tabs.push(@vnode.text(orchestrator_label, fg=orchestrator_fg))
@@ -52,7 +52,7 @@ pub fn render_agent_panel(
 ) -> @vnode.TuiNode {
   let children : Array[@vnode.TuiNode] = []
   // Agent info
-  let kind_str = agent.kind.to_string()
+  let kind_str = Show::to_string(agent.kind)
   children.push(
     @vnode.text(
       "Agent: \{agent.id} (\{kind_str}) - Role: \{agent.role}",

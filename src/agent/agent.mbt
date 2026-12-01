@@ -1,15 +1,15 @@
 ///|
 /// AgentBackend trait for executing tasks
 pub(open) trait AgentBackend {
-  run(
+  fn run(
     Self,
     task : String,
     system_prompt : String,
     on_output : (@types.AgentEvent) -> Unit,
   ) -> @types.AgentResult
-  name(Self) -> String
-  set_session_id(Self, String) -> Unit
-  get_session_id(Self) -> String
+  fn name(Self) -> String
+  fn set_session_id(Self, String) -> Unit
+  fn get_session_id(Self) -> String
 }
 
 ///|
@@ -21,7 +21,7 @@ pub struct BoxedBackend {
 ///|
 /// Create a new BoxedBackend
 pub fn BoxedBackend::new(backend : &AgentBackend) -> BoxedBackend {
-  { inner: backend }
+  { inner: backend, }
 }
 
 ///|

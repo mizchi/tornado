@@ -1,0 +1,3 @@
+[submodule "vendor/llm"]
+	path = vendor/llm
+	url = https://github.com/mizchi/llm.git

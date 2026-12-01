@@ -6,7 +6,7 @@ pub struct Orchestrator {
   review_agent : @review.ReviewAgent?
   backends : Map[String, @agent.BoxedBackend]
   callbacks : @types.OrchestratorCallbacks
-  mut review_cycles : Int
+  mut review_cycles : Int32
 }
 
 ///|
@@ -15,7 +15,7 @@ pub fn Orchestrator::new(
   config : @config.ProjectConfig,
   backends : Map[String, @agent.BoxedBackend],
   callbacks : @types.OrchestratorCallbacks,
-  lang? : String = "en",
+  lang~ : String = "en",
 ) -> Orchestrator {
   let review_agent : @types.AgentConfig? = config.agents
     .iter()

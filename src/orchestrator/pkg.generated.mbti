@@ -20,7 +20,7 @@ pub struct Orchestrator {
   review_agent : @review.ReviewAgent?
   backends : Map[String, @agent.BoxedBackend]
   callbacks : @types.OrchestratorCallbacks
-  mut review_cycles : Int
+  mut review_cycles : Int32
 }
 pub fn Orchestrator::new(@config.ProjectConfig, Map[String, @agent.BoxedBackend], @types.OrchestratorCallbacks, lang? : String) -> Self
 pub fn Orchestrator::run(Self, @types.Session) -> Unit
@@ -28,4 +28,3 @@ pub fn Orchestrator::run(Self, @types.Session) -> Unit
 // Type aliases
 
 // Traits
-

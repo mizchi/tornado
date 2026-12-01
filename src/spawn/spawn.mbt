@@ -11,9 +11,9 @@ pub fn spawn_lines(
   args : Array[String],
   on_line : (String) -> Unit,
   on_error : (String) -> Unit,
-  on_done : (Int) -> Unit,
+  on_done : (Int32) -> Unit,
 ) -> Unit {
-  let args_json = Json::array(args.map(fn(s) { s.to_json() })).stringify()
+  let args_json = Json::array(args.map(Json::string)).stringify()
   let lb = LineBuffer::new()
   spawn_streaming(
     program,

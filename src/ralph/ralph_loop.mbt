@@ -8,7 +8,7 @@ pub struct RalphLoop {
   backends : Map[String, @agent.BoxedBackend]
   callbacks : @types.OrchestratorCallbacks
   mut current_phase : @types.RalphPhase
-  max_rework_attempts : Int
+  max_rework_attempts : Int32
 }
 
 ///|
@@ -18,7 +18,7 @@ pub fn RalphLoop::new(
   milestone_manager : MilestoneManager,
   backends : Map[String, @agent.BoxedBackend],
   callbacks : @types.OrchestratorCallbacks,
-  lang? : String = "en",
+  lang~ : String = "en",
 ) -> RalphLoop {
   let planner_id = find_agent_id(config, @types.AgentRole::Planner)
   let verifier_id = find_agent_id(config, @types.AgentRole::Verifier)
@@ -58,7 +58,7 @@ pub fn RalphLoop::run(self : RalphLoop) -> Unit {
       }
       Some(m) => {
         let success = self.run_milestone(m)
-        if !(success) {
+        if !success {
           emit_info(self, "Milestone \{m.id} failed")
         }
       }
@@ -113,7 +113,7 @@ fn RalphLoop::run_milestone(
       None => break
       Some(wave_num) => {
         let success = self.run_wave(milestone, wave_num)
-        if !(success) {
+        if !success {
           milestone.status = Failed("Wave \{wave_num} failed")
           return false
         }
@@ -131,7 +131,7 @@ fn RalphLoop::run_milestone(
 fn RalphLoop::run_wave(
   self : RalphLoop,
   milestone : @types.Milestone,
-  wave : Int,
+  wave : Int32,
 ) -> Bool {
   self.current_phase = ExecutingWave(milestone.id, wave)
   emit_info(self, "Executing wave \{wave} of \{milestone.id}")
@@ -199,9 +199,9 @@ fn RalphLoop::run_wave(
 fn RalphLoop::verify_wave(
   self : RalphLoop,
   milestone : @types.Milestone,
-  wave : Int,
+  wave : Int32,
   wave_results : Array[(String, String)],
-  attempt : Int,
+  attempt : Int32,
 ) -> Bool {
   match self.verifier {
     None =>
@@ -267,7 +267,7 @@ fn RalphLoop::verify_wave(
 fn RalphLoop::rework_tasks(
   self : RalphLoop,
   milestone : @types.Milestone,
-  wave : Int,
+  wave : Int32,
   feedback : Array[String],
 ) -> Array[(String, String)] {
   let tasks = self.milestone_manager.get_wave_tasks(milestone, wave)
@@ -277,10 +277,9 @@ fn RalphLoop::rework_tasks(
     None => None
   }
   // Build feedback text from verifier issues
-  let feedback_text = feedback.iter().fold(
-    init="",
-    fn(acc, item) { acc + "- " + item + "\n" },
-  )
+  let feedback_text = feedback
+    .iter()
+    .fold(init="", fn(acc, item) { acc + "- " + item + "\n" })
   match builder_backend {
     None => collect_wave_results(tasks)
     Some(backend) => {

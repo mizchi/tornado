@@ -1,10 +1,11 @@
 ///|
 /// Review perspective
+#derive(Eq, Show)
 pub(all) enum ReviewPerspective {
   CodeQuality
   Performance
   Security
-} derive(Eq, Show)
+}
 
 ///|
 /// ReviewAgent parses review verdicts from LLM output
@@ -16,7 +17,7 @@ pub struct ReviewAgent {
 ///|
 /// Create a new ReviewAgent
 pub fn ReviewAgent::new(reviewer_id : String, lang : String) -> ReviewAgent {
-  { reviewer_id, lang }
+  { reviewer_id, lang, }
 }
 
 ///|
@@ -45,7 +46,7 @@ pub fn ReviewAgent::build_prompt(
     buf.write_string("Review the following development work.\n\n")
   }
   // Context section (git log, diff, etc.)
-  if !(context.is_empty()) {
+  if !context.is_empty() {
     if self.lang == "ja" {
       buf.write_string("## 直近のコンテキスト\n")
     } else {
@@ -196,13 +197,13 @@ pub fn ReviewAgent::parse_verdict(
       let items : Array[String] = []
       for part in content.split(",") {
         let trimmed = part.to_string().trim().to_string()
-        if !(trimmed.is_empty()) {
+        if !trimmed.is_empty() {
           items.push(trimmed)
         }
       }
       // Only return NeedsChanges if there are actual feedback items;
       // empty <needs_changes></needs_changes> falls through to Approved
-      if !(items.is_empty()) {
+      if !items.is_empty() {
         return @types.ReviewVerdict::NeedsChanges(items)
       }
     }
@@ -224,7 +225,7 @@ pub fn ReviewAgent::review_perspective(
   task : @types.Task,
   backend : @agent.BoxedBackend,
   context : String,
-  on_event? : (@types.AgentEvent) -> Unit = fn(_) {  },
+  on_event~ : (@types.AgentEvent) -> Unit = fn(_) {  },
 ) -> @types.ReviewResult {
   let task_output = task.result.unwrap_or("")
   let prompt = self.build_prompt(
@@ -260,8 +261,8 @@ pub fn ReviewAgent::review(
   self : ReviewAgent,
   task : @types.Task,
   backend : @agent.BoxedBackend,
-  context? : String = "",
-  on_event? : (@types.AgentEvent) -> Unit = fn(_) {  },
+  context~ : String = "",
+  on_event~ : (@types.AgentEvent) -> Unit = fn(_) {  },
 ) -> @types.ReviewResult {
   let all_items : Array[String] = []
   let summaries = StringBuilder::new()
